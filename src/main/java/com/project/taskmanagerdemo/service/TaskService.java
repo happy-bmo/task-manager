@@ -5,9 +5,12 @@ import com.project.taskmanagerdemo.entity.Task;
 import com.project.taskmanagerdemo.exception.TaskNotFound;
 import com.project.taskmanagerdemo.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -47,7 +50,15 @@ public class TaskService {
         return _taskRepository.save(task);
     }
 
-    public void delete(Long id) {
+    public void delete(Long id)  {
+        String username = Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getName();
+
+        Task task = _taskRepository.findById(id).orElseThrow(() -> new TaskNotFound("TASK ID " + id + " NOT EXIST"));
+
+        if(!task.getCreatedBy().equals(username)) {
+            throw new AccessDeniedException("DONT HAVE PERMISSION");
+        }
+
         _taskRepository.deleteById(id);
     }
 }

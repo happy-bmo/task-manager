@@ -1,5 +1,6 @@
 package com.project.taskmanagerdemo.jwt;
 
+import com.project.taskmanagerdemo.security.CustomUserDetails;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -33,8 +34,13 @@ public class JwtService {
     public String generateToken(UserDetails userDetails) {
         Date now = new Date();
 
+        CustomUserDetails customUserDetails = (CustomUserDetails) userDetails;
+
+        String role = customUserDetails.getAuthorities().iterator().next().getAuthority();
+
         return Jwts.builder()
                 .subject(userDetails.getUsername())
+                .claim("role", role)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + exp))
                 .signWith(secret)

@@ -2,6 +2,7 @@ package com.project.taskmanagerdemo.service;
 
 import com.project.taskmanagerdemo.dto.account.*;
 import com.project.taskmanagerdemo.entity.Account;
+import com.project.taskmanagerdemo.enums.RoleEnum;
 import com.project.taskmanagerdemo.exception.UsernameNotFound;
 import com.project.taskmanagerdemo.jwt.JwtService;
 import com.project.taskmanagerdemo.repository.AccountRepository;
@@ -36,6 +37,7 @@ public class AccountService {
         Account account = new Account();
         account.setUsername(request.username());
         account.setPasswordHash(passwordEncoder.encode(request.password()));
+        account.setRole(RoleEnum.USER);
         account.setStatus("ACTIVE");
 
         Account savedAccount = accountRepository.save(account);
