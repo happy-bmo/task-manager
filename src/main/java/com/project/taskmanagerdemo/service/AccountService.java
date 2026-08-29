@@ -2,7 +2,7 @@ package com.project.taskmanagerdemo.service;
 
 import com.project.taskmanagerdemo.dto.account.*;
 import com.project.taskmanagerdemo.entity.Account;
-import com.project.taskmanagerdemo.enums.RoleEnum;
+import com.project.taskmanagerdemo.entity.Role;
 import com.project.taskmanagerdemo.exception.UsernameNotFound;
 import com.project.taskmanagerdemo.jwt.JwtService;
 import com.project.taskmanagerdemo.repository.AccountRepository;
@@ -24,6 +24,7 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final RoleService roleService;
 
     public RegisterResponse register(RegisterRequest request) {
         if (accountRepository.existsByUsername(request.username())) {
@@ -34,10 +35,12 @@ public class AccountService {
             throw new RuntimeException("PASSWORD NOT EQUALS");
         }
 
+        Role role = roleService.findByName("USER");
+
         Account account = new Account();
         account.setUsername(request.username());
         account.setPasswordHash(passwordEncoder.encode(request.password()));
-        account.setRole(RoleEnum.USER);
+        account.setRole(role);
         account.setStatus("ACTIVE");
 
         Account savedAccount = accountRepository.save(account);

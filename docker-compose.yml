@@ -5,18 +5,8 @@ services:
     container_name: task-manager-api
     ports:
       - "8080:8080"
-
-    environment:
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT}
-      DB_NAME: ${DB_NAME}
-
-      JWT_SECRET: ${JWT_SECRET}
-
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
+    env_file:
+      - .env
 
     depends_on:
       sqlserver:
@@ -31,9 +21,8 @@ services:
 
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
       MSSQL_DB: ${DB_NAME}
-
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
     ports:
       - "1433:1433"
 
@@ -43,12 +32,12 @@ services:
       test:
         [
           "CMD-SHELL",
-          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\" -C"
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\" -C -No"
         ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
 
   redis:
     image: redis:7-alpine

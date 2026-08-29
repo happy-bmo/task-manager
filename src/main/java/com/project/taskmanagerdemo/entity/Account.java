@@ -1,6 +1,5 @@
 package com.project.taskmanagerdemo.entity;
 
-import com.project.taskmanagerdemo.enums.RoleEnum;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,11 +23,11 @@ public class Account {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private RoleEnum role;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id")
+    private Role role;
 
-    @Column
+    @Column(nullable = false)
     private String status;
 
     @OneToOne(mappedBy = "account")

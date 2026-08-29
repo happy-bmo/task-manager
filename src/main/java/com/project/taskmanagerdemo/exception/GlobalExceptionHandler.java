@@ -35,4 +35,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleTasksNotFound(TaskNotFound ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
+
+    @ExceptionHandler
+    public ResponseEntity<String> handleRoleNotFound(RoleNotFound ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
 }

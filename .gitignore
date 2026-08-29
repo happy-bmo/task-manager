@@ -31,7 +31,9 @@ build/
 
 ### ENV ###
 .env
+.env.*
 application-dev.yaml
+docker-compose.local.yml
 
 ### VS Code ###
 .vscode/
