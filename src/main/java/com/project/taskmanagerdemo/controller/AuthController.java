@@ -1,19 +1,21 @@
 package com.project.taskmanagerdemo.controller;
 
-import com.project.taskmanagerdemo.dto.Response;
-import com.project.taskmanagerdemo.dto.account.*;
+import com.project.taskmanagerdemo.dto.request.LoginRequest;
+import com.project.taskmanagerdemo.dto.request.RegisterRequest;
+import com.project.taskmanagerdemo.dto.response.AccountMeResponse;
+import com.project.taskmanagerdemo.dto.response.RegisterResponse;
+import com.project.taskmanagerdemo.dto.response.Response;
 import com.project.taskmanagerdemo.service.AccountService;
+import com.project.taskmanagerdemo.service.TokenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.Duration;
 
 @Tag(
         name = "Authentication",
@@ -23,22 +25,24 @@ import java.time.Duration;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final AccountService _accountService;
+    private final AccountService accountService;
+    private final TokenService tokenService;
+
+    @GetMapping("/me")
+    public ResponseEntity<AccountMeResponse> me(Authentication authentication) {
+        return ResponseEntity.ok(accountService.getCurrentUser(authentication));
+    }
 
     @PostMapping("/register")
     public ResponseEntity<Response<RegisterResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        return ResponseEntity.ok(new Response<>(true, "ACCOUNT REGISTER SUCCESSFULLY", _accountService.register(request)));
+        return ResponseEntity.ok(new Response<>(true, "ACCOUNT REGISTER SUCCESSFULLY", accountService.register(request)));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Response<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
-        LoginResult result = _accountService.login(request);
+    public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+        accountService.login(request, response);
 
-        ResponseCookie cookie = createRefreshCookie(result.refreshToken());
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new Response<>(true, "LOGIN ACCOUNT SUCCESSFULLY", new LoginResponse(result.accessToken())));
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(
@@ -49,52 +53,22 @@ public class AuthController {
                 """
     )
     @PostMapping("/refresh")
-    public ResponseEntity<Response<LoginResponse>> refresh(@Parameter(hidden = true) @CookieValue(value = "refresh_token", required = false) String refreshToken) {
+    public ResponseEntity<Void> refresh(@Parameter(hidden = true) @CookieValue(value = "refresh_token", required = false) String refreshToken, HttpServletResponse response) {
         if (refreshToken == null) {
             throw new RuntimeException("REFRESH TOKEN IS NULL");
         }
 
-        LoginResult result = _accountService.refresh(refreshToken);
+        tokenService.refresh(refreshToken, response);
 
-        ResponseCookie cookie = createRefreshCookie(result.refreshToken());
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new Response<>(true, "REFRESH TOKEN SUCCESSFULLY", new LoginResponse(result.accessToken())));
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Response<Void>> logout(@CookieValue(value = "refresh_token", required = false) String refreshToken) {
+    public ResponseEntity<Void> logout(@CookieValue(value = "refresh_token", required = false) String refreshToken) {
         if (refreshToken != null) {
-            _accountService.logout(refreshToken);
+            accountService.logout(refreshToken);
         }
 
-        ResponseCookie cookie = clearRefreshToken();
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new Response<>(true, "LOGOUT SUCCESSFULLY", null));
-    }
-
-    private ResponseCookie createRefreshCookie(String token) {
-        return ResponseCookie
-                .from("refresh_token", token)
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .maxAge(Duration.ofDays(7))
-                .sameSite("Lax")
-                .build();
-    }
-
-    private ResponseCookie clearRefreshToken() {
-        return ResponseCookie
-                .from("refresh_token", "")
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .maxAge(0)
-                .sameSite("Lax")
-                .build();
+        return  ResponseEntity.noContent().build();
     }
 }

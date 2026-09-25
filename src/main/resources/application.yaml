@@ -1,8 +1,8 @@
 spring:
   application:
-    name: task-manager-demo
+    name: portfolio_api
   datasource:
-    url: jdbc:sqlserver://${DB_HOST}:${DB_PORT};databaseName=${DB_NAME};encrypt=false;trustServerCertificate=true
+    url: ${DB_URL:jdbc:sqlserver://localhost:1434;databaseName=portfolio;encrypt=false;trustServerCertificate=true}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
@@ -17,16 +17,35 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
   data:
     redis:
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT}
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
 jwt:
   secret: ${JWT_SECRET}
   access-token-expiration: 900000
   refresh-token-expiration: 604800000
+
 logging:
   level:
     org.flywaydb: DEBUG
+
+github:
+  api-url: https://api.github.com/graphql
+  token: ${GITHUB_SECRET}
+  username: happy-bmo
+
+server:
+  port: 8080

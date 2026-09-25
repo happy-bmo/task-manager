@@ -1,7 +1,7 @@
 package com.project.taskmanagerdemo.controller;
 
-import com.project.taskmanagerdemo.dto.Response;
-import com.project.taskmanagerdemo.dto.TaskRequest;
+import com.project.taskmanagerdemo.dto.response.Response;
+import com.project.taskmanagerdemo.dto.request.TaskRequest;
 import com.project.taskmanagerdemo.entity.Task;
 import com.project.taskmanagerdemo.service.TaskService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -19,7 +19,7 @@ import java.util.List;
         description = "Task management APIs"
 )
 @RestController
-@RequestMapping("/api/task")
+@RequestMapping("/api/tasks")
 @RequiredArgsConstructor
 public class TaskController {
     private final TaskService _taskService;

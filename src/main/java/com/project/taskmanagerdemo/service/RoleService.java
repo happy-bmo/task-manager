@@ -12,6 +12,6 @@ public class RoleService {
     private final RoleRepository roleRepository;
 
     public Role findByName(String name) {
-        return roleRepository.findByRoleName(name).orElseThrow(() -> new RoleNotFound("ROLE NOT FOUND"));
+        return roleRepository.findByRoleName(name).orElseThrow(() -> new RoleNotFound(name));
     }
 }

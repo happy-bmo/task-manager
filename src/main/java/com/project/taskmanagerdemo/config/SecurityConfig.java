@@ -1,5 +1,6 @@
 package com.project.taskmanagerdemo.config;
 
+import com.project.taskmanagerdemo.handler.GoogleOAuth2SuccessHandler;
 import com.project.taskmanagerdemo.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -23,17 +24,33 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> {
                 })
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/error", "/v3/api-docs/**", "/swagger-ui/**", "/api/auth/**").permitAll()
+                        .requestMatchers(
+                                "/error",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+
+                                "/api/github/**",
+
+                                "/api/auth/register",
+				                "/api/auth/login",
+				                "/api/auth/refresh",
+				                "/api/auth/logout",
+
+                                "/oauth2/**",
+                                "/login/**"
+                        ).permitAll()
+                        .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/task/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated()
                 )
+                .oauth2Login(oauth2 -> oauth2.successHandler(googleOAuth2SuccessHandler))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
